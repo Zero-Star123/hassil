@@ -1,0 +1,319 @@
+@import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
+
+:root {
+  --hassil-primary: #0f3d3e;
+  --hassil-primary-hover: #0b2e2f;
+  --hassil-accent: #146c60;
+  --hassil-bg: #f8fafc;
+  --hassil-surface: #ffffff;
+  --hassil-border: #e2e8f0;
+  --hassil-text: #0f172a;
+  --hassil-muted: #475569;
+  --status-success: #16a34a;
+  --status-warning: #d97706;
+  --status-danger: #dc2626;
+  --status-dispute: #7c3aed;
+}
+
+html.dark {
+  color-scheme: dark;
+  --hassil-primary: #146c60;
+  --hassil-primary-hover: #198575;
+  --hassil-accent: #2dd4bf;
+  --hassil-bg: #0b1215;
+  --hassil-surface: #111c21;
+  --hassil-border: #24363e;
+  --hassil-text: #f1f5f9;
+  --hassil-muted: #94a3b8;
+}
+
+body {
+  background-color: var(--hassil-bg);
+  color: var(--hassil-text);
+  font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+}
+
+/* Buttery smooth cross-fade when switching Light <-> Dark (removed after 600ms so hovers stay snappy) */
+html.hassil-theme-switching,
+html.hassil-theme-switching *,
+html.hassil-theme-switching *::before,
+html.hassil-theme-switching *::after {
+  transition:
+    background-color 520ms cubic-bezier(0.22, 1, 0.36, 1),
+    color 460ms cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 480ms cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 520ms cubic-bezier(0.22, 1, 0.36, 1),
+    fill 420ms ease,
+    stroke 420ms ease !important;
+}
+
+.hassil-theme-icon-sun,
+.hassil-theme-icon-moon {
+  position: absolute;
+  transition: transform 420ms cubic-bezier(0.22, 1, 0.36, 1), opacity 320ms ease;
+}
+
+.hassil-theme-icon-sun {
+  opacity: 0;
+  transform: rotate(-90deg) scale(0.5);
+}
+
+.hassil-theme-icon-moon {
+  opacity: 1;
+  transform: rotate(0deg) scale(1);
+}
+
+html.dark .hassil-theme-icon-sun {
+  opacity: 1;
+  transform: rotate(0deg) scale(1);
+}
+
+html.dark .hassil-theme-icon-moon {
+  opacity: 0;
+  transform: rotate(90deg) scale(0.5);
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Harmonious global dark mode theme across marketing & dashboard surfaces */
+html.dark .bg-\[\#f8fafc\] {
+  background-color: #0b1215;
+}
+
+html.dark .bg-white,
+html.dark .bg-white\/95 {
+  background-color: #111c21;
+}
+
+html.dark .bg-slate-50 {
+  background-color: #162329;
+}
+
+html.dark .bg-slate-100 {
+  background-color: #1c2d35;
+}
+
+html.dark .bg-slate-200 {
+  background-color: #24363e;
+}
+
+html.dark .border-slate-100,
+html.dark .border-slate-200,
+html.dark .border-slate-300 {
+  border-color: #24363e;
+}
+
+html.dark .divide-slate-100 > :not(:first-child),
+html.dark .divide-slate-200 > :not(:first-child) {
+  border-color: #1e2f36;
+}
+
+html.dark .text-slate-900 {
+  color: #f1f5f9;
+}
+
+html.dark .text-slate-800 {
+  color: #e2e8f0;
+}
+
+html.dark .text-slate-700 {
+  color: #cbd5e1;
+}
+
+html.dark .text-slate-600 {
+  color: #94a3b8;
+}
+
+html.dark .text-slate-500 {
+  color: #7c93a0;
+}
+
+html.dark .text-\[\#0f3d3e\],
+html.dark .text-teal-900,
+html.dark .text-teal-800 {
+  color: #5eead4;
+}
+
+html.dark aside {
+  background-color: #081e1f;
+  border-inline-end: 1px solid #163032;
+}
+
+html.dark .bg-\[\#0f3d3e\] {
+  background-color: #146c60;
+}
+
+html.dark .hover\:bg-\[\#0b2e2f\]:hover {
+  background-color: #198575;
+}
+
+html.dark .hover\:bg-slate-50:hover {
+  background-color: #1a2a31;
+}
+
+html.dark .hover\:bg-teal-50\/40:hover {
+  background-color: rgba(20, 184, 166, 0.1);
+}
+
+html.dark .bg-teal-50,
+html.dark .bg-teal-50\/40,
+html.dark .bg-teal-100 {
+  background-color: rgba(20, 184, 166, 0.14);
+}
+
+html.dark .border-teal-200,
+html.dark .border-teal-300,
+html.dark .border-teal-700 {
+  border-color: rgba(45, 212, 191, 0.35);
+}
+
+html.dark .bg-emerald-50 {
+  background-color: rgba(16, 185, 129, 0.14);
+}
+html.dark .border-emerald-200 {
+  border-color: rgba(52, 211, 153, 0.35);
+}
+html.dark .text-emerald-900,
+html.dark .text-emerald-800,
+html.dark .text-emerald-700 {
+  color: #6ee7b7;
+}
+
+html.dark .bg-amber-50,
+html.dark .bg-amber-50\/50 {
+  background-color: rgba(245, 158, 11, 0.14);
+}
+html.dark .border-amber-200 {
+  border-color: rgba(251, 191, 36, 0.35);
+}
+html.dark .text-amber-950,
+html.dark .text-amber-900,
+html.dark .text-amber-800 {
+  color: #fcd34d;
+}
+
+html.dark .bg-rose-50,
+html.dark .bg-rose-50\/50 {
+  background-color: rgba(244, 63, 94, 0.14);
+}
+html.dark .border-rose-200 {
+  border-color: rgba(251, 113, 133, 0.35);
+}
+html.dark .text-rose-800,
+html.dark .text-rose-700,
+html.dark .text-rose-600 {
+  color: #fda4af;
+}
+
+html.dark .bg-violet-50,
+html.dark .bg-violet-50\/30 {
+  background-color: rgba(139, 92, 246, 0.16);
+}
+html.dark .border-violet-200,
+html.dark .border-violet-300 {
+  border-color: rgba(167, 139, 250, 0.35);
+}
+html.dark .text-violet-900,
+html.dark .text-violet-800,
+html.dark .text-violet-700 {
+  color: #c4b5fd;
+}
+
+html.dark input,
+html.dark select,
+html.dark textarea {
+  background-color: #0e171b;
+  color: #f1f5f9;
+  border-color: #2a3f49;
+}
+
+html.dark input::placeholder,
+html.dark textarea::placeholder {
+  color: #64748b;
+}
+
+/* Plan glow animation */
+@keyframes hassil-glow-pulse {
+  0% {
+    box-shadow:
+      0 0 0 1px rgba(20, 108, 96, 0.45),
+      0 0 18px 0 rgba(20, 184, 166, 0.28),
+      0 12px 30px -10px rgba(15, 61, 62, 0.28);
+  }
+  50% {
+    box-shadow:
+      0 0 0 1px rgba(16, 185, 129, 0.72),
+      0 0 28px 4px rgba(20, 184, 166, 0.36),
+      0 16px 36px -10px rgba(15, 61, 62, 0.34);
+  }
+  100% {
+    box-shadow:
+      0 0 0 1px rgba(20, 108, 96, 0.45),
+      0 0 18px 0 rgba(20, 184, 166, 0.28),
+      0 12px 30px -10px rgba(15, 61, 62, 0.28);
+  }
+}
+
+.hassil-plan-card {
+  position: relative;
+  overflow: hidden;
+  transition:
+    transform 240ms cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 240ms ease,
+    box-shadow 260ms ease,
+    background-color 240ms ease;
+}
+
+.hassil-plan-card::before {
+  content: "";
+  position: absolute;
+  inset: -1px;
+  pointer-events: none;
+  opacity: 0;
+  background: radial-gradient(
+    420px circle at 50% 0%,
+    rgba(20, 184, 166, 0.16),
+    rgba(15, 61, 62, 0.04) 45%,
+    transparent 72%
+  );
+  transition: opacity 280ms ease;
+}
+
+.hassil-plan-card:hover {
+  transform: translateY(-3px);
+  border-color: rgba(20, 108, 96, 0.55);
+  box-shadow:
+    0 0 0 1px rgba(20, 184, 166, 0.24),
+    0 0 22px -2px rgba(20, 184, 166, 0.24),
+    0 12px 28px -12px rgba(15, 61, 62, 0.22);
+}
+
+.hassil-plan-card:hover::before,
+.hassil-plan-selected::before {
+  opacity: 1;
+}
+
+.hassil-plan-selected {
+  transform: translateY(-3px);
+  border-color: #0f3d3e;
+  background-color: #f4fbf9;
+  animation: hassil-glow-pulse 2.8s ease-in-out infinite;
+}
+
+html.dark .hassil-plan-selected {
+  border-color: #2dd4bf;
+  background-color: #13282a;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hassil-plan-card,
+  .hassil-plan-card::before,
+  .hassil-plan-selected {
+    animation: none;
+    transition: none;
+    transform: none;
+  }
+}
