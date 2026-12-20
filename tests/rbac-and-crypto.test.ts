@@ -1,7 +1,7 @@
 import crypto from "node:crypto";
 import { afterEach, describe, expect, it } from "vitest";
 import { encryptConnectorSecret, decryptConnectorSecret } from "@/lib/security/envelope-crypto";
-import { evaluateNumericQuota } from "@/lib/security/entitlements";
+import { evaluateNumericQuota, resolveEffectiveSubscriptionStatus } from "@/lib/security/entitlements";
 import { hasPermission, isFeatureEnabledForPlan } from "@/lib/security/rbac";
 
 describe("HASSIL RBAC, Entitlements & Envelope Encryption", () => {
@@ -38,6 +38,34 @@ describe("HASSIL RBAC, Entitlements & Envelope Encryption", () => {
     expect(evaluateNumericQuota({ current: 248, adding: 5, limit: 250, status: "trialing" })).toBe(false);
     expect(evaluateNumericQuota({ current: 0, adding: 1, limit: 100, status: "restricted" })).toBe(false);
     expect(evaluateNumericQuota({ current: 0, adding: 1, limit: 100, status: "canceled" })).toBe(false);
+  });
+
+  it("auto-restricts expired 7-day trials and expired active periods on the server", () => {
+    const nowMs = Date.parse("2026-12-20T12:00:00Z");
+    expect(
+      resolveEffectiveSubscriptionStatus({
+        status: "trialing",
+        trialEndsAt: "2026-12-27T12:00:00Z",
+        currentPeriodEnd: null,
+        nowMs,
+      }),
+    ).toBe("trialing");
+    expect(
+      resolveEffectiveSubscriptionStatus({
+        status: "trialing",
+        trialEndsAt: "2026-12-19T12:00:00Z",
+        currentPeriodEnd: null,
+        nowMs,
+      }),
+    ).toBe("restricted");
+    expect(
+      resolveEffectiveSubscriptionStatus({
+        status: "active",
+        trialEndsAt: null,
+        currentPeriodEnd: "2026-12-01T00:00:00Z",
+        nowMs,
+      }),
+    ).toBe("restricted");
   });
 
   it("encrypts and decrypts connector OAuth secrets via envelope encryption", () => {

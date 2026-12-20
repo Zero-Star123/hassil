@@ -1,15 +1,44 @@
 import type { AuthenticatedOrgContext } from "@/lib/data/auth-context";
 import { isFeatureEnabledForPlan, type FeatureFlag, type PlanId } from "./rbac";
 
+export type SubscriptionStatus = "trialing" | "active" | "past_due" | "restricted" | "canceled";
+
 export interface PlanQuotaInfo {
   planId: PlanId;
-  status: "trialing" | "active" | "past_due" | "restricted" | "canceled";
+  status: SubscriptionStatus;
   maxUsers: number;
   maxInvoicesPerMonth: number;
   maxCustomers: number;
   maxConnections: number;
   includedWhatsappPerMonth: number;
   features: Record<string, boolean>;
+}
+
+/**
+ * Pure helper that enforces time-based expiry for trials and paid periods.
+ * Automatically degrades an expired `trialing` or `active` subscription to `restricted`
+ * even before a daily cron job updates the DB row.
+ */
+export function resolveEffectiveSubscriptionStatus(params: {
+  status: SubscriptionStatus;
+  trialEndsAt: string | null;
+  currentPeriodEnd: string | null;
+  nowMs?: number;
+}): SubscriptionStatus {
+  const nowMs = params.nowMs ?? Date.now();
+  if (params.status === "trialing" && params.trialEndsAt) {
+    const endMs = new Date(params.trialEndsAt).getTime();
+    if (Number.isFinite(endMs) && endMs < nowMs) {
+      return "restricted";
+    }
+  }
+  if (params.status === "active" && params.currentPeriodEnd) {
+    const endMs = new Date(params.currentPeriodEnd).getTime();
+    if (Number.isFinite(endMs) && endMs < nowMs) {
+      return "restricted";
+    }
+  }
+  return params.status;
 }
 
 /** Loads the active plan limits directly from PostgreSQL (never trusts client values). */
@@ -19,7 +48,7 @@ export async function loadOrgPlanLimits(
   const { data: sub } = await ctx.supabase
     .from("subscriptions")
     .select(
-      "plan_id, status, plans(max_users, max_invoices_per_month, max_customers, max_connections, included_whatsapp_per_month, features_json)",
+      "plan_id, status, trial_ends_at, current_period_end, plans(max_users, max_invoices_per_month, max_customers, max_connections, included_whatsapp_per_month, features_json)",
     )
     .eq("org_id", ctx.orgId)
     .maybeSingle();
@@ -37,15 +66,21 @@ export async function loadOrgPlanLimits(
 
   if (!plan) return null;
 
+  const effectiveStatus = resolveEffectiveSubscriptionStatus({
+    status: sub.status as SubscriptionStatus,
+    trialEndsAt: sub.trial_ends_at,
+    currentPeriodEnd: sub.current_period_end,
+  });
+
   return {
     planId: sub.plan_id as PlanId,
-    status: sub.status as PlanQuotaInfo["status"],
+    status: effectiveStatus,
     maxUsers: plan.max_users,
     maxInvoicesPerMonth: plan.max_invoices_per_month,
     maxCustomers: plan.max_customers,
     maxConnections: plan.max_connections,
     includedWhatsappPerMonth:
-      sub.status === "trialing"
+      effectiveStatus === "trialing"
         ? Math.min(plan.included_whatsapp_per_month, 30)
         : plan.included_whatsapp_per_month,
     features: plan.features_json ?? {},
@@ -60,11 +95,19 @@ export async function checkOrgFeature(
   const limits = await loadOrgPlanLimits(ctx);
   if (!limits) return { allowed: false, reason: "لا يوجد اشتراك مفعّل لهذه المنشأة" };
 
+  if (limits.status === "restricted" || limits.status === "canceled") {
+    return {
+      allowed: false,
+      planId: limits.planId,
+      reason: "انتهت فترة التجربة أو الاشتراك — يرجى الترقية من صفحة الإعدادات للاستمرار.",
+    };
+  }
+
   if (!isFeatureEnabledForPlan(limits.planId, limits.status, feature)) {
     return {
       allowed: false,
       planId: limits.planId,
-      reason: `ميزة (${feature}) غير متاحة في باقة ${limits.planId} أو أن الاشتراك مقيد — يرجى الترقية.`,
+      reason: `ميزة (${feature}) غير متاحة في باقة ${limits.planId} — يرجى الترقية.`,
     };
   }
   return { allowed: true, planId: limits.planId };
@@ -83,7 +126,12 @@ export async function checkOrgQuota(
     return { allowed: false, current: 0, limit: 0, reason: "لا يوجد اشتراك مفعّل" };
   }
   if (limits.status === "restricted" || limits.status === "canceled") {
-    return { allowed: false, current: 0, limit: 0, reason: "الاشتراك مقيد أو ملغى — يرجى التجديد" };
+    return {
+      allowed: false,
+      current: 0,
+      limit: 0,
+      reason: "انتهت فترة التجربة (7 أيام) أو الاشتراك — يرجى الترقية من صفحة الإعدادات للاستمرار.",
+    };
   }
 
   let current = 0;
@@ -155,7 +203,7 @@ export function evaluateNumericQuota(params: {
   current: number;
   adding: number;
   limit: number;
-  status: "trialing" | "active" | "past_due" | "restricted" | "canceled";
+  status: SubscriptionStatus;
 }): boolean {
   if (params.status === "restricted" || params.status === "canceled") return false;
   return params.current + params.adding <= params.limit;

@@ -56,7 +56,7 @@ export default function OnboardingPage() {
           <div>
             <h1 className="text-xl font-bold text-slate-900">إعداد منشأتك في حصّل</h1>
             <p className="text-xs text-slate-500">
-              يُنشئ مساحة عمل معزولة (RLS) مع تجربة مجانية 14 يوماً على باقة Growth
+              يُنشئ مساحة عمل معزولة (RLS) مع تجربة مجانية 7 أيام على باقة Growth
             </p>
           </div>
         </div>

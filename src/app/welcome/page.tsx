@@ -38,7 +38,7 @@ export default function WelcomePage() {
             href="/signup"
             className="inline-flex items-center gap-2 rounded-xl bg-[#0f3d3e] px-6 py-3 text-sm font-semibold text-white hover:bg-[#0b2e2f]"
           >
-            <span>ابدأ تجربة 14 يوماً مجاناً</span>
+            <span>ابدأ تجربة 7 أيام مجاناً</span>
             <ArrowLeft className="w-4 h-4" />
           </Link>
           <Link

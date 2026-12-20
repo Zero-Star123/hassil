@@ -84,7 +84,7 @@ export function SignupForm({
         <div className="space-y-2">
           <h1 className="text-xl font-bold text-slate-900">إنشاء حساب منشأة في حصّل</h1>
           <p className="text-xs text-slate-500">
-            تجربة مجانية 14 يوماً — دون طلب بطاقة ائتمان
+            تجربة مجانية 7 أيام — دون طلب بطاقة ائتمان
           </p>
           {selectedPlan && (
             <div className="inline-flex items-center gap-1.5 rounded-full bg-teal-50 border border-teal-200 px-3 py-1 text-xs font-medium text-teal-900">
