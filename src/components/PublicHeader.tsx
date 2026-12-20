@@ -25,16 +25,16 @@ export function PublicHeader() {
         <div className="flex items-center gap-2 shrink-0 whitespace-nowrap">
           <ThemeToggle compact />
           <Link
-            href="/"
+            href="/login"
             className="rounded-lg border border-slate-300 px-3 py-1.5 text-xs font-semibold text-slate-800 hover:bg-slate-50"
           >
-            فتح النظام
+            تسجيل الدخول
           </Link>
           <Link
             href="/signup"
             className="rounded-lg bg-[#0f3d3e] px-3.5 py-1.5 text-xs font-semibold text-white hover:bg-[#0b2e2f]"
           >
-            تجربة 14 يوماً
+            ابدأ مجاناً
           </Link>
         </div>
       </div>
