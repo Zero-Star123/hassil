@@ -254,10 +254,38 @@ export function InvoicesView({
   async function handleCsvFileChange(e: React.ChangeEvent<HTMLInputElement>) {
     const file = e.target.files?.[0];
     if (!file) return;
-    const text = await file.text();
-    setCsvText(text);
     setDryRunResult(null);
     setDryRunError(null);
+
+    if (file.name.toLowerCase().endsWith(".xlsx")) {
+      try {
+        const { readSheet } = await import("read-excel-file/browser");
+        const rows = await readSheet(file);
+        const toCsvCell = (val: unknown) => {
+          if (val === null || val === undefined) return "";
+          const str =
+            val instanceof Date
+              ? val.toISOString().slice(0, 10)
+              : String(val).trim();
+          return /[",\r\n]/.test(str) ? `"${str.replace(/"/g, '""')}"` : str;
+        };
+        const converted = rows
+          .filter((r) => r.some((cell) => cell !== null && cell !== undefined && String(cell).trim() !== ""))
+          .map((r) => r.map(toCsvCell).join(","))
+          .join("\n");
+        setCsvText(converted);
+      } catch {
+        setDryRunError(
+          locale === "ar"
+            ? "تعذر قراءة ملف Excel (.xlsx). تأكد أن الملف غير محمي بكلمة مرور ويطابق أعمدة القالب."
+            : "Could not read .xlsx file. Ensure it is not password-protected and matches template headers.",
+        );
+      }
+      return;
+    }
+
+    const text = await file.text();
+    setCsvText(text);
   }
 
   async function runCsvPreview() {
@@ -356,8 +384,13 @@ export function InvoicesView({
 
           <div className="flex flex-wrap items-center gap-3 text-xs">
             <label className="inline-flex items-center gap-2 rounded-lg border border-slate-300 px-3 py-1.5 cursor-pointer hover:bg-slate-50">
-              <span>{locale === "ar" ? "رفع ملف CSV..." : "Upload CSV file..."}</span>
-              <input type="file" accept=".csv,text/csv" onChange={handleCsvFileChange} className="hidden" />
+              <span>{locale === "ar" ? "رفع ملف Excel (.xlsx) أو CSV..." : "Upload Excel (.xlsx) or CSV..."}</span>
+              <input
+                type="file"
+                accept=".csv,.xlsx,text/csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
+                onChange={handleCsvFileChange}
+                className="hidden"
+              />
             </label>
             <span className="text-slate-500">
               {locale === "ar"

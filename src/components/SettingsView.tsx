@@ -13,6 +13,7 @@ import type {
   WorkspaceSnapshot,
 } from "@/lib/data/types";
 import { StatusBadge } from "./StatusBadge";
+import { ApiKeysPanel } from "./ApiKeysPanel";
 
 function UsageBar({
   label,
@@ -516,6 +517,9 @@ export function SettingsView({
           })}
         </div>
       </div>
+
+      {/* Business+ Tenant API Keys */}
+      <ApiKeysPanel locale={locale} />
 
       {/* Audit Log */}
       <div className="rounded-xl border border-slate-200 bg-white p-5 space-y-3">

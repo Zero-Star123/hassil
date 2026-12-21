@@ -17,12 +17,12 @@ const REPORT_CATALOG = [
   { key: "reconciliation", ar: "المطابقة والفروقات", en: "Reconciliation & Variance", descAr: "مقارنة دفعات حصّل (Unmatched) مع الواردة من نظام المحاسبة.", descEn: "Compare HASSIL unmatched payments against accounting sync." },
   { key: "promises", ar: "الوعود التي لم تُنفّذ والنشطة", en: "Broken & Active Promises", descAr: "تتبع الوعود المنقوضة وعدد مرات إعادة الجدولة.", descEn: "Track broken promises and reschedule counts." },
   { key: "disputes", ar: "تحليل النزاعات", en: "Disputes Analysis", descAr: "الأسباب الأكثر تكراراً والمبالغ الموقوفة بسبب النزاعات.", descEn: "Dispute reason codes and paused collectible balances." },
-  { key: null, ar: "التحصيل الشهري (CEI / DSO)", en: "Monthly Collection", descAr: "المحصّل مقابل المستحق مع اتجاه DSO وCEI.", descEn: "Collected vs due with DSO and CEI trends." },
-  { key: null, ar: "أداء الموظفين (المحصّلين)", en: "Collector Performance", descAr: "المبالغ المحصّلة ونسبة تنفيذ الوعود لكل محصّل.", descEn: "Collected amounts and promise fulfillment rate per collector." },
-  { key: null, ar: "التدفقات النقدية المتوقعة (4–12 أسبوعاً)", en: "Cashflow Forecast", descAr: "سيناريو أساسي ومتحفظ مبني على الوعود والسلوك التاريخي.", descEn: "Base and conservative forecast from promises and history." },
-  { key: null, ar: "فعالية التذكيرات", en: "Reminder Effectiveness", descAr: "نسبة التذكيرات التي تبعها سداد خلال 3 أيام حسب القناة.", descEn: "3-day payment conversion after reminders per channel." },
-  { key: null, ar: "تركّز المديونية (أكبر 5 عملاء)", en: "Receivables Concentration", descAr: "قياس الاعتماد المفرط على عملاء محددين.", descEn: "Measure concentration exposure across top 5 debtors." },
-  { key: null, ar: "سلوك السداد التاريخي", en: "Historical Payment Behavior", descAr: "تطور متوسط أيام السداد الفعلي لكل عميل.", descEn: "Average actual days-to-pay evolution per customer." },
+  { key: "monthly_collection", ar: "التحصيل الشهري (CEI / DSO)", en: "Monthly Collection", descAr: "المحصّل مقابل المستحق مع اتجاه DSO وCEI.", descEn: "Collected vs invoiced per month with DSO and CEI snapshot." },
+  { key: "collector_performance", ar: "أداء الموظفين (المحصّلين)", en: "Collector Performance", descAr: "الأرصدة المفتوحة والمتأخرة والفواتير المحصّلة لكل مسؤول.", descEn: "Open/overdue balances and paid counts per assignee." },
+  { key: "cashflow_forecast", ar: "التدفقات النقدية المتوقعة (7–90 يوماً)", en: "Cashflow Forecast", descAr: "سيناريو أساسي ومتحفظ مبني على الوعود ومواعيد الاستحقاق.", descEn: "Base and conservative forecast from promises and due dates." },
+  { key: "reminder_effectiveness", ar: "فعالية التذكيرات", en: "Reminder Effectiveness", descAr: "ملخص حالات إرسال التذكيرات لكل قناة.", descEn: "Summary of reminder job statuses by channel." },
+  { key: "concentration", ar: "تركّز المديونية (أكبر 5 عملاء)", en: "Receivables Concentration", descAr: "قياس الاعتماد المفرط على عملاء محددين.", descEn: "Measure concentration exposure across top 5 debtors." },
+  { key: "payment_behavior", ar: "سلوك السداد التاريخي", en: "Historical Payment Behavior", descAr: "تطور متوسط أيام السداد الفعلي وأقصى تأخر لكل عميل.", descEn: "Average actual days-to-pay and max overdue per customer." },
 ];
 
 export default async function ReportsPage() {
@@ -52,8 +52,8 @@ export default async function ReportsPage() {
             <h1 className="text-2xl font-bold text-slate-900">{dict.nav.reports}</h1>
             <p className="text-sm text-slate-600 mt-0.5">
               {locale === "ar"
-                ? "7 تقارير حية قابلة للتصدير الفوري بصيغة CSV (UTF-8 BOM متوافق مع Excel العربي) + 6 تقارير تحليلية في المرحلة الثانية."
-                : "7 live UTF-8 BOM CSV exports safe for Arabic Excel + 6 Phase-2 trend analytics reports."}
+                ? "جميع التقارير الـ 13 متاحة للتصدير الحي بصيغة CSV (UTF-8 BOM متوافق مع Excel العربي)."
+                : "All 13 reports are live UTF-8 BOM CSV exports safe for Arabic Excel."}
             </p>
           </div>
           {snapshot.invoices.length === 0 && (

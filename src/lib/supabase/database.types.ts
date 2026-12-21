@@ -705,6 +705,54 @@ export type Database = {
           },
         ]
       }
+      org_api_keys: {
+        Row: {
+          created_at: string
+          created_by: string | null
+          id: string
+          key_hash: string
+          key_prefix: string
+          label: string
+          last_used_at: string | null
+          org_id: string
+          revoked_at: string | null
+          scopes: string[]
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          key_hash: string
+          key_prefix: string
+          label: string
+          last_used_at?: string | null
+          org_id: string
+          revoked_at?: string | null
+          scopes?: string[]
+        }
+        Update: {
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          key_hash?: string
+          key_prefix?: string
+          label?: string
+          last_used_at?: string | null
+          org_id?: string
+          revoked_at?: string | null
+          scopes?: string[]
+        }
+        Relationships: [
+          {
+            foreignKeyName: "org_api_keys_org_id_fkey"
+            columns: ["org_id"]
+            isOneToOne: false
+            referencedRelation: "organizations"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       org_invitations: {
         Row: {
           accepted_at: string | null
@@ -805,6 +853,60 @@ export type Database = {
             columns: ["user_id"]
             isOneToOne: false
             referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      org_whatsapp_channels: {
+        Row: {
+          created_at: string
+          display_phone_label: string
+          encrypted_token_blob: string
+          id: string
+          key_version: string
+          org_id: string
+          phone_number_id: string
+          status: string
+          updated_at: string
+          updated_by: string | null
+          waba_id: string | null
+          wrapped_dek: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          display_phone_label: string
+          encrypted_token_blob: string
+          id?: string
+          key_version?: string
+          org_id: string
+          phone_number_id: string
+          status?: string
+          updated_at?: string
+          updated_by?: string | null
+          waba_id?: string | null
+          wrapped_dek: string
+        }
+        Update: {
+          created_at?: string
+          display_phone_label?: string
+          encrypted_token_blob?: string
+          id?: string
+          key_version?: string
+          org_id?: string
+          phone_number_id?: string
+          status?: string
+          updated_at?: string
+          updated_by?: string | null
+          waba_id?: string | null
+          wrapped_dek?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "org_whatsapp_channels_org_id_fkey"
+            columns: ["org_id"]
+            isOneToOne: true
+            referencedRelation: "organizations"
             referencedColumns: ["id"]
           },
         ]

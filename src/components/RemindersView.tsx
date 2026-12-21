@@ -8,6 +8,7 @@ import { getDictionary, type Locale } from "@/lib/i18n/dictionaries";
 import type { ReminderDryRunItem } from "@/app/api/reminders/dry-run/route";
 import type { ReminderJobViewModel, ReminderRuleViewModel } from "@/lib/data/types";
 import { StatusBadge } from "./StatusBadge";
+import { CustomWhatsAppPanel } from "./CustomWhatsAppPanel";
 
 const SKIP_LABELS: Record<string, { ar: string; en: string }> = {
   active_promise: { ar: "يوجد وعد دفع نشط", en: "Active Payment Promise" },
@@ -322,6 +323,9 @@ export function RemindersView({
           )}
         </div>
       )}
+
+      {/* Business+ Custom WhatsApp Number */}
+      <CustomWhatsAppPanel locale={locale} />
 
       {/* Utility Templates Library */}
       <div className="rounded-xl border border-slate-200 bg-white p-5 space-y-3">
